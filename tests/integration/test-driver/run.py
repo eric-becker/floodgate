@@ -208,8 +208,12 @@ def build_envelope(
     bitfield: int | None = 1,
     want_response: bool = False,
     channel_hash: int = 0,
+    encrypted: bool = True,
 ) -> bytes:
     """Build a Meshtastic ServiceEnvelope wrapping an encrypted Data message.
+
+    ``encrypted=False`` leaves the Data message readable, as a gateway with
+    MQTT encryption turned off sends it.
 
     ``bitfield`` defaults to set because firmware >= 2.5.0 always populates it,
     and its *presence* is what tells a receiver that hop_start==0 means a real
@@ -223,8 +227,6 @@ def build_envelope(
     if bitfield is not None:
         data.bitfield = bitfield
     data.want_response = want_response
-    encrypted = encrypt(data.SerializeToString(), key=key, packet_id=packet_id, from_node=from_node)
-
     pkt = mesh_pb2.MeshPacket()
     setattr(pkt, "from", from_node)  # 'from' is a Python keyword
     pkt.to = to_node
@@ -235,7 +237,12 @@ def build_envelope(
     # ("Invalid channel index") when it is 0. floodgate never reads it, so the
     # ExHook-level cases leave it unset; the firmware tier must set it.
     pkt.channel = channel_hash
-    pkt.encrypted = encrypted
+    if encrypted:
+        pkt.encrypted = encrypt(
+            data.SerializeToString(), key=key, packet_id=packet_id, from_node=from_node
+        )
+    else:
+        pkt.decoded.CopyFrom(data)
 
     env = mqtt_pb2.ServiceEnvelope()
     env.packet.CopyFrom(pkt)
@@ -387,9 +394,18 @@ def case_zerohop_multihop(pub: Publisher, sub: Subscriber) -> Outcome:
 
 
 def case_drop(pub: Publisher, sub: Subscriber) -> Outcome:
-    name = "drop"
+    return _drop_case(pub, sub, "drop", 0xA2A2A2A2, encrypted=True)
+
+
+def case_drop_unencrypted(pub: Publisher, sub: Subscriber) -> Outcome:
+    """The same packet from a gateway with MQTT encryption turned off."""
+    return _drop_case(pub, sub, "drop-unencrypted", 0xA8A8A8A8, encrypted=False)
+
+
+def _drop_case(
+    pub: Publisher, sub: Subscriber, name: str, pkt_id: int, *, encrypted: bool
+) -> Outcome:
     pre = health_stats()
-    pkt_id = 0xA2A2A2A2
     body = build_envelope(
         channel="LongFast",
         portnum=portnums_pb2.PortNum.RANGE_TEST_APP,
@@ -397,6 +413,7 @@ def case_drop(pub: Publisher, sub: Subscriber) -> Outcome:
         packet_id=pkt_id,
         from_node=0xDEADBEEF,
         hop_limit=3,
+        encrypted=encrypted,
     )
     pub.publish(topic_for("LongFast"), body)
     time.sleep(SETTLE_SECONDS)
@@ -962,6 +979,7 @@ CASE_SETS: dict[str, list] = {
         case_zerohop,
         case_zerohop_multihop,
         case_drop,
+        case_drop_unencrypted,
         case_passthru,
         case_noop,
         case_custom_key_not_dropped,

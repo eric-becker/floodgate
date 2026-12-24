@@ -1,8 +1,9 @@
 """Extract Meshtastic portnum names from `/e/` and `/json/` MQTT payloads.
 
 Used by the drop filter to decide whether a packet should be denied.
-For `/e/` packets, decryption with the default Meshtastic key is required
-(see `decrypt.py`). A custom-keyed packet decrypts to garbage, which almost
+Encrypted `/e/` packets are decrypted with the default Meshtastic key (see
+`decrypt.py`); a gateway with MQTT encryption turned off sends them already
+decoded. A custom-keyed packet decrypts to garbage, which almost
 always fails to parse and returns None (delivered); rarely, garbage parses as
 a valid `Data` message, which is why drop should be scoped to default-key
 channels.
@@ -50,13 +51,13 @@ def _load_protos():
 
 
 def extract_portnum_protobuf(payload: bytes) -> str | None:
-    """Return the portnum proto enum name (e.g. "RANGE_TEST_APP") for an
-    encrypted ServiceEnvelope payload, or None when it can't be determined.
+    """Return the portnum proto enum name (e.g. "RANGE_TEST_APP") for a
+    ServiceEnvelope payload, or None when it can't be determined.
 
-    Returns None when the envelope is unparseable, the inner packet has no
-    encrypted variant, or decryption produces bytes that are not a valid
-    Data protobuf — the latter typically means the channel uses a custom
-    encryption key that floodgate doesn't have.
+    Returns None when the envelope is unparseable, the inner packet carries no
+    payload, the portnum has no name in our protobufs, or decryption produces
+    bytes that are not a valid Data protobuf — the latter typically means the
+    channel uses a custom encryption key that floodgate doesn't have.
     """
     try:
         _load_protos()
@@ -65,7 +66,10 @@ def extract_portnum_protobuf(payload: bytes) -> str | None:
         if not env.HasField("packet"):
             return None
         pkt = env.packet
-        if pkt.WhichOneof("payload_variant") != "encrypted":
+        variant = pkt.WhichOneof("payload_variant")
+        if variant == "decoded":
+            return _portnums_pb2.PortNum.Name(pkt.decoded.portnum)
+        if variant != "encrypted":
             return None
         from_node = _read_from_field(pkt)
         plaintext = decrypt(pkt.encrypted, packet_id=pkt.id, from_node=from_node)

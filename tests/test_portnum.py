@@ -189,11 +189,27 @@ class TestExtractPortnumProtobuf:
         # No packet field set
         assert extract_portnum_protobuf(env.SerializeToString()) is None
 
-    def test_packet_with_decoded_variant_returns_none(self, meshtastic_pb2):
+    def test_unencrypted_packet(self, meshtastic_pb2):
+        """A gateway with MQTT encryption turned off uplinks the packet already
+        decoded, so the portnum is readable without a key."""
         mesh_pb2, mqtt_pb2, portnums_pb2 = meshtastic_pb2
-        # Already-decoded packet (no encryption) — drop filter doesn't act on these.
         pkt = mesh_pb2.MeshPacket()
-        pkt.decoded.portnum = portnums_pb2.PortNum.TEXT_MESSAGE_APP
+        pkt.decoded.portnum = portnums_pb2.PortNum.RANGE_TEST_APP
+        env = mqtt_pb2.ServiceEnvelope()
+        env.packet.CopyFrom(pkt)
+        assert extract_portnum_protobuf(env.SerializeToString()) == "RANGE_TEST_APP"
+
+    def test_packet_without_payload_returns_none(self, meshtastic_pb2):
+        mesh_pb2, mqtt_pb2, _ = meshtastic_pb2
+        env = mqtt_pb2.ServiceEnvelope()
+        env.packet.CopyFrom(mesh_pb2.MeshPacket(id=1))
+        assert extract_portnum_protobuf(env.SerializeToString()) is None
+
+    def test_unencrypted_packet_with_unknown_portnum_returns_none(self, meshtastic_pb2):
+        """A portnum newer than our protobufs has no name to match: deliver."""
+        mesh_pb2, mqtt_pb2, _ = meshtastic_pb2
+        pkt = mesh_pb2.MeshPacket()
+        pkt.decoded.portnum = 499
         env = mqtt_pb2.ServiceEnvelope()
         env.packet.CopyFrom(pkt)
         assert extract_portnum_protobuf(env.SerializeToString()) is None
