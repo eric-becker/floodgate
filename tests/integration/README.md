@@ -24,7 +24,7 @@ Everything runs on the private `floodgate-test-net` bridge. Only `18083` (EMQX d
 
 | `CASE_SET` | floodgate | Asserts |
 |---|---|---|
-| `default` | up | zerohop, zerohop-multihop, drop, passthru, noop, custom-key-not-dropped, json-zerohop — delivered bytes **and** `/health` deltas |
+| `default` | up | zerohop, zerohop-multihop, drop, drop-unencrypted, passthru, noop, custom-key-not-dropped, json-zerohop — delivered bytes **and** `/health` deltas |
 | `hook-down` | **stopped** | packet delivered **unmodified**, `metrics.failed` rises |
 | `recovery` | restarted | zerohop resumes via `auto_reconnect` |
 | `firmware` | up | a real node **accepts** a zero-hopped packet (0/3); traceroutes are answered with exactly the ghost hops the rule implies, both direct (3) and through two recorded relays (relays + 1) |
