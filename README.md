@@ -45,11 +45,11 @@ floodgate never drops a packet because of its own error; it delivers the message
 ### Docker
 
 ```bash
-curl -fsSLo config.yaml https://raw.githubusercontent.com/eric-becker/floodgate/v0.8.0/config.yaml
+curl -fsSLo config.yaml https://raw.githubusercontent.com/eric-becker/floodgate/v0.8.1/config.yaml
 docker run -d --name floodgate --restart unless-stopped \
   -v "$(pwd)/config.yaml:/app/config.yaml:ro" \
   -p 127.0.0.1:9000:9000 \
-  ghcr.io/eric-becker/floodgate:0.8.0
+  ghcr.io/eric-becker/floodgate:0.8.1
 ```
 
 Pin a version, and take `config.yaml` from the same tag: floodgate refuses to start on a key it does not recognize. Port 9000 is unauthenticated gRPC, so never publish it on a public address. If EMQX runs in Docker, put both containers on one network and omit `-p`.

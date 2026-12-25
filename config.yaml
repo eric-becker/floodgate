@@ -35,10 +35,10 @@ drop_channels: "zerohop_channels"
 # rejected at startup). See:
 # https://buf.build/meshtastic/protobufs/docs/main:meshtastic#meshtastic.PortNum
 # Drop only acts on packets whose portnum floodgate can read: protobuf (/e/)
-# packets on channels using the default key (AQ==), and the few JSON types
-# firmware labels. Keep drop_channels scoped to default-key channels -- a
-# custom-keyed packet decrypted with the default key can, rarely, look like a
-# matching portnum.
+# packets on channels using the default key (AQ==) or sent unencrypted, and the
+# few JSON types firmware labels. Keep drop_channels scoped to default-key
+# channels -- a custom-keyed packet decrypted with the default key can, rarely,
+# look like a matching portnum.
 drop_portnums: []
 
 grpc_port: 9000
