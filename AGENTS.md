@@ -94,7 +94,7 @@ Drop runs **before** zerohop. A packet matched by drop is denied entirely and ne
 | Key | Default | Effect |
 |-----|---------|--------|
 | `zerohop_enabled` | `true` | Master switch for the zero-hop modifier. |
-| `zerohop_channels` | 8 standard presets | Channels whose packets get `hop_limit` set to 0. |
+| `zerohop_channels` | the default channel of every firmware preset | Channels whose packets get `hop_limit` set to 0. |
 | `zerohop_hop_start` | `"keep"` | `"keep"`: leave `hop_start` as sent (mqtt.meshtastic.org parity). `"travelled"`: set it to `hop_start - hop_limit`. |
 | `drop_enabled` | `false` | Master switch for the drop filter. |
 | `drop_channels` | `"zerohop_channels"` | Drop scope. List of channels, the literal string `"zerohop_channels"` to inherit, or `null` for all channels. |

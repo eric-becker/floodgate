@@ -93,7 +93,7 @@ curl -s "$EMQX/api/v5/exhooks/floodgate" -H "Authorization: Bearer $TOKEN" | jq 
 | Key | Default | Description |
 |---|---|---|
 | `zerohop_enabled` | `true` | Turns zero-hop on or off. |
-| `zerohop_channels` | the 8 standard presets | Channels to zero-hop, by name. |
+| `zerohop_channels` | the default channel of every firmware preset | Channels to zero-hop, by name. |
 | `zerohop_hop_start` | `keep` | `keep` or `travelled`; see [How it works](#how-it-works). |
 | `drop_enabled` | `false` | Turns the drop filter on or off. |
 | `drop_channels` | `"zerohop_channels"` | Where the drop filter applies: a list of channels, `"zerohop_channels"` to reuse that list, or `null` for all. |

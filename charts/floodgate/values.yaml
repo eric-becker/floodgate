@@ -19,14 +19,23 @@ replicaCount: 1
 config:
   zerohop_enabled: true
   zerohop_channels:
-    - LongTurbo
     - LongFast
-    - LongModerate
+    - LongMod
+    - LongSlow
+    - LongTurbo
+    - VLongSlow
     - MediumFast
     - MediumSlow
+    - MediumTurbo
     - ShortFast
     - ShortSlow
     - ShortTurbo
+    - LiteFast
+    - LiteSlow
+    - NarrowFast
+    - NarrowSlow
+    - TinyFast
+    - TinySlow
   # keep (as mqtt.meshtastic.org) or travelled; see the floodgate README.
   zerohop_hop_start: keep
   drop_enabled: false

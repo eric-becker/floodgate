@@ -25,16 +25,27 @@ _REMOVED_KEYS = {
 
 DEFAULT_CONFIG: dict[str, Any] = {
     # Zerohop: set hop_limit to 0, then deliver.
+    # The names are those the firmware gives the default channel of each modem
+    # preset (DisplayFormatters.cpp, 2.3 on): LONG_MODERATE is "LongMod".
     "zerohop_enabled": True,
     "zerohop_channels": [
-        "LongTurbo",
         "LongFast",
-        "LongModerate",
+        "LongMod",
+        "LongSlow",
+        "LongTurbo",
+        "VLongSlow",
         "MediumFast",
         "MediumSlow",
+        "MediumTurbo",
         "ShortFast",
         "ShortSlow",
         "ShortTurbo",
+        "LiteFast",
+        "LiteSlow",
+        "NarrowFast",
+        "NarrowSlow",
+        "TinyFast",
+        "TinySlow",
     ],
     # What zero-hop does to hop_start (README, "How it works"):
     #   keep      -- leave it as the sender set it, as mqtt.meshtastic.org does

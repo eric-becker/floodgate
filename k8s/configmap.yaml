@@ -6,14 +6,23 @@ data:
   config.yaml: |
     zerohop_enabled: true
     zerohop_channels:
-      - "LongTurbo"
       - "LongFast"
-      - "LongModerate"
+      - "LongMod"
+      - "LongSlow"
+      - "LongTurbo"
+      - "VLongSlow"
       - "MediumFast"
       - "MediumSlow"
+      - "MediumTurbo"
       - "ShortFast"
       - "ShortSlow"
       - "ShortTurbo"
+      - "LiteFast"
+      - "LiteSlow"
+      - "NarrowFast"
+      - "NarrowSlow"
+      - "TinyFast"
+      - "TinySlow"
     drop_enabled: false
     drop_channels: "zerohop_channels"
     drop_portnums: []
