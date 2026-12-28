@@ -4,16 +4,26 @@
 # downlinking gateway shows it to its own user but never retransmits it on RF. Booleans must be unquoted: a quoted "false" is rejected.
 zerohop_enabled: true
 
-# Channels to zero-hop. Standard Meshtastic public presets.
+# Channels to zero-hop: the default channel of every modem preset, by the name
+# that the firmware gives it (LONG_MODERATE is "LongMod").
 zerohop_channels:
-  - "LongTurbo"
   - "LongFast"
-  - "LongModerate"
+  - "LongMod"
+  - "LongSlow"
+  - "LongTurbo"
+  - "VLongSlow"
   - "MediumFast"
   - "MediumSlow"
+  - "MediumTurbo"
   - "ShortFast"
   - "ShortSlow"
   - "ShortTurbo"
+  - "LiteFast"
+  - "LiteSlow"
+  - "NarrowFast"
+  - "NarrowSlow"
+  - "TinyFast"
+  - "TinySlow"
 
 # What zero-hop does to hop_start (README, "How it works"):
 #   keep      — leave it as the sender set it, as mqtt.meshtastic.org does (default)

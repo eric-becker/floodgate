@@ -13,6 +13,48 @@ from floodgate.config import (
     should_zerohop,
 )
 
+REPO = Path(__file__).resolve().parent.parent
+
+# The name that the firmware gives the default channel of each modem preset, and
+# with it the channel part of the MQTT topic: getModemPresetDisplayName() in
+# meshtastic/firmware src/DisplayFormatters.cpp. Not derived from the enum's name:
+# LONG_MODERATE is "LongMod", VERY_LONG_SLOW was "VLongSlow" (up to 2.5).
+FIRMWARE_PRESET_NAMES = {
+    "LONG_FAST": "LongFast",
+    "LONG_MODERATE": "LongMod",
+    "LONG_SLOW": "LongSlow",
+    "LONG_TURBO": "LongTurbo",
+    "VERY_LONG_SLOW": "VLongSlow",
+    "MEDIUM_FAST": "MediumFast",
+    "MEDIUM_SLOW": "MediumSlow",
+    "MEDIUM_TURBO": "MediumTurbo",
+    "SHORT_FAST": "ShortFast",
+    "SHORT_SLOW": "ShortSlow",
+    "SHORT_TURBO": "ShortTurbo",
+    "LITE_FAST": "LiteFast",
+    "LITE_SLOW": "LiteSlow",
+    "NARROW_FAST": "NarrowFast",
+    "NARROW_SLOW": "NarrowSlow",
+    "TINY_FAST": "TinyFast",
+    "TINY_SLOW": "TinySlow",
+}
+
+
+def _find_key(node, key):
+    """The value of `key` in nested YAML; a ConfigMap has YAML inside a string."""
+    if isinstance(node, str) and f"{key}:" in node:
+        node = yaml.safe_load(node)
+    if isinstance(node, dict):
+        if key in node:
+            return node[key]
+        node = list(node.values())
+    if isinstance(node, list):
+        for child in node:
+            if (found := _find_key(child, key)) is not None:
+                return found
+    return None
+
+
 # ---------------------------------------------------------------------------
 # should_zerohop
 # ---------------------------------------------------------------------------
@@ -116,10 +158,30 @@ class TestLoadConfigDefaults:
     def test_default_value(self, key, expected):
         assert load_config(None)[key] == expected
 
-    def test_default_zerohop_channels_eight_presets(self):
+    def test_default_zerohop_channels_are_the_firmware_names(self):
         cfg = load_config(None)
-        assert len(cfg["zerohop_channels"]) == 8
-        assert "LongFast" in cfg["zerohop_channels"]
+        assert sorted(cfg["zerohop_channels"]) == sorted(FIRMWARE_PRESET_NAMES.values())
+
+    def test_every_modem_preset_has_a_name(self):
+        """Fails when the pinned protobufs gain a preset: look up its channel
+        name in the firmware and add it here and to the default list."""
+        pytest.importorskip("meshtastic")
+        from meshtastic.config_pb2 import Config
+
+        assert set(Config.LoRaConfig.ModemPreset.keys()) <= set(FIRMWARE_PRESET_NAMES)
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "config.yaml",
+            "k8s/configmap.yaml",
+            "charts/floodgate/values.yaml",
+            "tests/integration/config.yaml",
+        ],
+    )
+    def test_shipped_configs_list_the_default_channels(self, path):
+        found = _find_key(yaml.safe_load((REPO / path).read_text()), "zerohop_channels")
+        assert found == load_config(None)["zerohop_channels"]
 
     def test_precomputed_zerohop_set_matches_list(self):
         cfg = load_config(None)
@@ -162,7 +224,7 @@ class TestLoadConfigFromFile:
         monkeypatch.delenv("FLOODGATE_CONFIG", raising=False)
         cfg = load_config()
         assert cfg["zerohop_enabled"] is True
-        assert len(cfg["zerohop_channels"]) == 8
+        assert len(cfg["zerohop_channels"]) == len(FIRMWARE_PRESET_NAMES)
 
     def test_log_format_from_yaml(self, tmp_path):
         cfg_file = tmp_path / "config.yaml"
